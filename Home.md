@@ -5,5 +5,5 @@ Welcome to the SCNIC wiki!
 - [[Quickstart|Quickstart]]
 - [[Tutorial|Tutorial]]
 - [[FAQS and Troubleshooting|FAQs and Troubleshooting]]
-- [[SCNIC v0.6.6 (and below) Docs|SCNIC v0.6.6 (and below) Docs]]
+- [[SCNIC v0.6.6 Docs|SCNIC v0.6.6 Docs]]
 - [[Developer Docs|Developer Docs]]
