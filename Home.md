@@ -1,5 +1,5 @@
-Sparse Cooccurrence Network Investigation for Compositional data
-Pronounced 'scenic'.
+**SCNIC: Sparse Cooccurrence Network Investigation for Compositional data** <br/>
+pronounced 'scenic'
 
 *NOTE: The most up to date version of the SCNIC repo is [here](https://github.com/lozuponelab/SCNIC)!*
 
