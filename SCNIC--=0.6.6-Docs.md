@@ -1,0 +1,1 @@
+old docs for scnic version 0.6.6 and below (the rest of the docs will be for version 1.0.0 and above)
