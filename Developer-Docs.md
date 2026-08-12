@@ -1,0 +1,1 @@
+notes about scnic that may be helpful to maintainers in the future
