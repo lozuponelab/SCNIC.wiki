@@ -1,4 +1,7 @@
 Welcome to the SCNIC wiki!
 
 # Table of Contents
-- linked here !
+- [[Installation|Installation]]
+- [[Quickstart|Quickstart]]
+- [[Tutorial|Tutorial]]
+- [[FAQS and Troubleshooting|FAQs and Troubleshooting]]
