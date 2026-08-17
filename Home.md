@@ -15,8 +15,8 @@ line but also is avaliable as a Qiime2 plugin (https://www.github.com/lozuponela
 usage of the Qiime2 plugin provides easier access when working within the Qiime2 ecosystem.
 
 # Table of Contents
-- [[Installation|Installation]]
-- [[SCNIC Overview|SCNIC Overview]]
-- [[FAQS and Troubleshooting|FAQs and Troubleshooting]]
-- [[SCNIC v0.6.6 Docs|SCNIC v0.6.6 Docs]]
-- [[Developer Docs|Developer Docs]]
+- [[Installation|Installation]]: installation instructions for `SCNIC` and its dependencies
+- [[Overview|Overview]]: high-level information on analysis options and general usage 
+- [[FAQS and Troubleshooting|FAQs and Troubleshooting]]: commonly asked questions and/or errors
+- [[Old Docs|Old Docs]]: documentation for `SCNIC` version 0.6.6 and below 
+- [[Developer Docs|Developer Docs]]: information for current and future maintainers
