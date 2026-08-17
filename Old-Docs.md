@@ -1,5 +1,8 @@
-old docs for scnic version 0.6.6 and below (the rest of the docs will be for version 1.0.0 and above)
+> [!CAUTION]
+> SCNIC is in the process of a major version change and release (v1.0.0)! _**Please pay close attention to the version of SCNIC that you have installed and reference the appropriate documentation!!**_
 
+# SCNIC v0.6.6 and Below
+old docs for scnic version 0.6.6 and below (the rest of the docs will be for version 1.0.0 and above)
 
 ## Overview
 ### Within
