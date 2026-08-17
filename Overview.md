@@ -1,4 +1,4 @@
-# `SCNIC` Overview
+# SCNIC v1.0.0+ Overview
 instructions on how to get started with scnic after install. goes over:
 - input files/formats
 - required/optional parameters
