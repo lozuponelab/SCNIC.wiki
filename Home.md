@@ -16,8 +16,7 @@ usage of the Qiime2 plugin provides easier access when working within the Qiime2
 
 # Table of Contents
 - [[Installation|Installation]]
-- [[Quickstart|Quickstart]]
-- [[Tutorial|Tutorial]]
+- [[SCNIC Overview|SCNIC Overview]]
 - [[FAQS and Troubleshooting|FAQs and Troubleshooting]]
 - [[SCNIC v0.6.6 Docs|SCNIC v0.6.6 Docs]]
 - [[Developer Docs|Developer Docs]]
