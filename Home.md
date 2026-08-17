@@ -19,7 +19,7 @@ usage of the Qiime2 plugin provides easier access when working within the Qiime2
 
 # Table of Contents
 - [[Installation|Installation]]: installation instructions for `SCNIC` and its dependencies
-- [[Overview|Overview]]: high-level information on analysis options and general usage 
+- [[Overview|Overview]]: high-level information on analysis options and general usage **for `SCNIC` version 1.0.0 and above**
 - [[FAQS and Troubleshooting|FAQs and Troubleshooting]]: commonly asked questions and/or errors
-- [[Old Docs|Old Docs]]: documentation for `SCNIC` version 0.6.6 and below 
+- [[Old Docs|Old Docs]]: documentation **for `SCNIC` version 0.6.6 and below** 
 - [[Developer Docs|Developer Docs]]: information for current and future maintainers
