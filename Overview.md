@@ -2,12 +2,13 @@
 > SCNIC is in the process of a major version change and release (v1.0.0)! _**Please pay close attention to the version of SCNIC that you have installed and reference the appropriate documentation!!**_
 
 # SCNIC v1.0.0+ Overview
-instructions on how to get started with scnic after install. 
-
-_a general scnic dag goes here?_
+This page provides additional information on the types of analysis SCNIC can do and their optional/required inputs, associated output files, and command line usage examples. If you would like a more hands-on example, reference the tutorial [here](https://github.com/lozuponelab/SCNIC/wiki/Tutorial). 
 
 ## Correlation calculation 
 Correlations can be calculated: **1)** `within` all features in a singular input table or **2)** `between` all features  in two separate input tables. 
+
+> [!IMPORTANT]
+> Input tables don't necessarily have to be traditional OTU tables - they can also be tables with KO counts (from `PICRUSt2`) or metabolite concentrations (from targeted LC/GC-MS)! As long as the input table follows the expected format, with samples as columns and the wanted feature as rows, SCNIC can be used to calculate correlations between said features. 
 
 ### Option 1: `within`
 
@@ -55,7 +56,7 @@ options:
 |----------------------|--------------------|---------------------------------------------------------|
 | Feature correlations | `within_{correlMethod}_correls.txt` | Gives r-values for each feature pair in the input `biom` table. If `pearson`, `spearman`, or `kendall` correlations were calculated, raw and adjusted p-values are also given |
 | Correlation network  | `within_{correlMethod}_correlation_network.gml` | Gives the unfiltered feature correlation network (a filtered correlation network is output with module creation [below](#module-creation)) |
-| Analysis log | `SCNIC_within_log.txt` | Gives detailed information on the analysis run (start/end time, duration, input/output file paths, number of samples/observations, correlation method, analysis type, and processors used) |
+| Analysis log | `SCNIC_within_{correlMethod}_log.txt` | Gives detailed information on the analysis run (start/end time, duration, input/output file paths, number of samples/observations, correlation method, analysis type, and processors used) |
 
 #### Example usage
 
