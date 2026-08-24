@@ -2,12 +2,7 @@
 > SCNIC is in the process of a major version change and release (v1.0.0)! _**Please pay close attention to the version of SCNIC that you have installed and reference the appropriate documentation!!**_
 
 # SCNIC v1.0.0+ Overview
-instructions on how to get started with scnic after install. goes over:
-- input files/formats
-- required/optional parameters
-- defaults
-- output files/formats 
-- general workflow?
+instructions on how to get started with scnic after install. 
 
 _a general scnic dag goes here?_
 
