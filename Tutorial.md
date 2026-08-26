@@ -42,11 +42,11 @@ scnic --help
 ## Download needed files 
 The data used for this tutorial was taken from another Lozupone lab project that investigated the impacts of dietary fiber and fat on _C. difficile_ infection and the gut microbiome after antibiotic challenge in a murine model. For additional information, see the [associated publication](https://pubmed.ncbi.nlm.nih.gov/41907412/) and [GitHub repository](https://github.com/madiapgar/diet_mouse_cdiff).
 
-**Tutorial data is uploaded to the SCNIC Github repository [here-MADI UPDATE!!](). Specifically, the following two files will need to be downloaded:** 
+**Tutorial data is uploaded to the SCNIC Github repository [here](https://github.com/lozuponelab/SCNIC/tree/dev_MA_2026/tutorial). Specifically, the following two files will need to be downloaded:** 
 
-**1. `mouse-cecal-genera.biom`**
+**1. [`mouse-cecal-genera.biom`](https://github.com/lozuponelab/SCNIC/raw/refs/heads/dev_MA_2026/tutorial/bile-acid.biom)**
 
-**2. `bile-acid.biom`** 
+**2. [`bile-acid.biom`](https://github.com/lozuponelab/SCNIC/raw/refs/heads/dev_MA_2026/tutorial/mouse-cecal-genera.biom)** 
 
 ## `within` correlation calculations
 SCNIC can be run on ASVs, OTUs, or a specific taxonomic level (bonus: feature tables composed of targeted/untargeted metabolomics concentrations can be used too but we'll talk more about that later). Running SCNIC on ASVs/OTUs would be the most taxonomically precise but typically their tables are more sparse (i.e. you have more zeros). For the purposes of this exercise, I've collapsed the OTU table to genus-level features so that the outputs will be more informative.
