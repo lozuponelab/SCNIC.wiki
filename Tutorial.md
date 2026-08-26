@@ -1,16 +1,6 @@
 # Basic SCNIC Tutorial
 
-this should be loosely based on the (new) `q2-SCNIC` tutorial for consistency purposes!
-this should use the cecal data from the cdiff mouse study instead of the gut-to-soil tutorial (since we have paired 16S and metabolomics data from the same day)
-
-**madis to-dos:**
-
-- [X] basic install instructions (link out to full install instructions for further info)
-- [ ] add hyperlinks to files needed for tutorial - tell them to download these
-- [X] go through `scnic within`
-- [ ] go through `scnic between`
-- [ ] go through `scnic modules`
-- [ ] mention possible follow up steps (i.e ANCOMBC) 
+The tutorial below is intended to familiarize users with the strengths and weaknesses of running SCNIC on their data. Anyone following it is encouraged to contemplate the questions posed throughout the tutorial. 
 
 ## Install `SCNIC`
 If you have not installed SCNIC, do so now via `conda`, `mamba`, or `pixi`. Make sure that you are installing **version 1.0.0** as older versions of SCNIC on bioconda _**will not**_ be compatible with this tutorial!
@@ -50,7 +40,13 @@ scnic --help
 
 
 ## Download needed files 
-MADI STILL NEEDS TO UPDATE THIS ONCE FILES ARE PUSHED TO THE REPO
+The data used for this tutorial was taken from another Lozupone lab project that investigated the impacts of dietary fiber and fat on _C. difficile_ infection and the gut microbiome after antibiotic challenge in a murine model. For additional information, see the [associated publication](https://pubmed.ncbi.nlm.nih.gov/41907412/) and [GitHub repository](https://github.com/madiapgar/diet_mouse_cdiff).
+
+**Tutorial data is uploaded to the SCNIC Github repository [here-MADI UPDATE!!](). Specifically, the following two files will need to be downloaded:** 
+
+**1. `mouse-cecal-genera.biom`**
+
+**2. `bile-acid.biom`** 
 
 ## `within` correlation calculations
 SCNIC can be run on ASVs, OTUs, or a specific taxonomic level (bonus: feature tables composed of targeted/untargeted metabolomics concentrations can be used too but we'll talk more about that later). Running SCNIC on ASVs/OTUs would be the most taxonomically precise but typically their tables are more sparse (i.e. you have more zeros). For the purposes of this exercise, I've collapsed the OTU table to genus-level features so that the outputs will be more informative.
@@ -62,7 +58,7 @@ Since this tutorial uses compositional microbiome data, we'll run SCNIC `within`
 
 ```bash
 scnic within --input_loc mouse-cecal-genera.biom \
-             --output_loc scnic-within-genera \
+             --output_loc scnic-genera/within/ \
              --correl_method sparcc \
              --procs 2 \
              --verbose
@@ -75,18 +71,18 @@ scnic within --input_loc mouse-cecal-genera.biom \
 >
 > Why do you think that is? 
 
-For the purposes of this exercise, let's ignore the fact that this genus-level table isn't rarefied and see what happens when we run SCNIC `within` using `spearman` as the correlation method instead. 
+For the purposes of this exercise, let's see what happens when we run SCNIC `within` using `spearman` as the correlation method instead. 
 
 ```bash
 scnic within --input_loc mouse-cecal-genera.biom \
-             --output_loc scnic-within-genera \
+             --output_loc scnic-genera/within-spearman/ \
              --correl_method spearman \
              --p_adjust fdr_bh \
              --procs 2 \
              --verbose
 ```
 
-Now when we look at `scnic-within-genera/within_spearman_correls.txt` we have two new columns, one with the raw p-values and the other with the Benjamini and Hochberg FDR adjusted p-values. So we now know that the `sparcc` method doesn't return p-values but `spearman` does. 
+Now when we look at `scnic-genera/within-spearman/within_spearman_correls.txt` we have two new columns, one with the raw p-values and the other with the Benjamini and Hochberg FDR adjusted p-values. So we now know that the `sparcc` method doesn't return p-values but `spearman` does. 
 
 > [!NOTE]
 > **Question #2: Based on what we found above, do you think p-values are important to module creation?**
@@ -97,7 +93,7 @@ Let's rerun SCNIC `within` using `sparcc` including the `--min_sample` flag.
 
 ```bash
 scnic within --input_loc mouse-cecal-genera.biom \
-             --output_loc scnic-within-genera-min5 \
+             --output_loc scnic-genera/within-min5/ \
              --correl_method sparcc \
              --min_sample 5 \ 
              --procs 2 \
@@ -118,18 +114,19 @@ In total, SCNIC `modules` does three separate things:
 2. Generates a collapsed feature table where the counts of all features that were in the same module are summed and appended to the end
 3. Produces a `.gml` file displaying the network that can be opened in network visualization software such as cytoscape
 
-Let's see what genera are in the modules when we use our `scnic-within-genera/within_sparcc_correls.txt` where we didn't apply any filters. We're also going to use the `naive` method for module creation which applies the shared minimum distance (SMD) algorithm with a base r-value threshold of 0.3. 
+Let's see what genera are in the modules when we use our `scnic-genera/within/within_sparcc_correls.txt` where we didn't apply any filters. We're also going to use the `naive` method for module creation which applies the shared minimum distance (SMD) algorithm with a base r-value threshold of 0.3. 
 
 ```bash
-scnic modules --input_loc scnic-within-genera/within_sparcc_correls.txt \
-              --output_loc scnic-modules-genera \
+scnic modules --input_loc scnic-genera/within/within_sparcc_correls.txt \
+              --output_loc scnic-genera/modules/ \
               --min_r 0.3 \
               --method naive \
+              --prefix genus_module \
               --table_loc mouse-cecal-genera.biom \
               --verbose
 ```
 
-After this initial run of SCNIC `modules`, do you think you could go back and answer **Question #2** above? It appears that p-values are not vital to module creation....MADI ADD EXPLANATION HERE!!
+After this initial run of SCNIC `modules`, do you think you could go back and answer **Question #2** above? It appears that p-values are not vital to module creation but specifying a minimum r-value threshold is....MADI ADD EXPLANATION HERE!!
 
 > [!NOTE]
 > **Question #4: What happens to the modules when you rerun SCNIC `modules` with a `--min_r` of 0.8? What about 0.1 or 0.5? Are the same genera included?**
@@ -137,10 +134,11 @@ After this initial run of SCNIC `modules`, do you think you could go back and an
 Now let's run SCNIC `modules` using our filtered correlations (where each genera must be found in at least 5 samples to be included) so we can answer **Question #3**. 
 
 ```bash
-scnic modules --input_loc scnic-within-genera-min5/within_sparcc_correls.txt \
-              --output_loc scnic-modules-genera \
+scnic modules --input_loc scnic-genera/within-min5/within_sparcc_correls.txt \
+              --output_loc scnic-genera/modules-min5/ \
               --min_r 0.3 \
               --method naive \
+              --prefix genus_module \
               --table_loc mouse-cecal-genera.biom \
               --verbose
 ```
@@ -148,7 +146,76 @@ scnic modules --input_loc scnic-within-genera-min5/within_sparcc_correls.txt \
 > [!NOTE]
 > **Question #5: Are the modules similar if you run SCNIC `modules` using the `louvain` or `k_cliques` methods instead of `naive`?**
 
-
 ## `between` correlation calculations
+What if we wanted to compare the newly formed genus-level modules to another dataset taken from the same samples? Thankfully, the project that produced the OTU table we're using above also quantified cecal bile acids on the same samples. Before we can compare the genus-level modules to bile acid concentration, we'll need to use SCNIC to calculate correlations `within` and generate `modules` of bile acids. 
+
+While `sparcc` was written for compositional microbiome data, we may have some success using it to calculate correlations between bile acids since the data is also fairly sparse. 
+
+```bash
+scnic within --input_loc bile-acid.biom \
+             --output_loc scnic-bile-acid/within/ \
+             --correl_method sparcc \
+             --procs 2 \
+             --verbose
+``` 
+
+And then we'll create modules based on the correlations output above.
+
+```bash
+scnic modules --input_loc scnic-bile-acid/within/within_sparcc_correls.txt \
+              --output_loc scnic-bile-acid/modules/ \
+              --min_r 0.3 \
+              --method naive \
+              --prefix bile_acid_module \
+              --table_loc bile-acid.biom \
+              --verbose
+```
+
+> [!NOTE]
+> **Question #6: What do you notice about the contents of the bile acid modules? Are the bile acids related to each other?**
+
+Now we can finally calculate pairwise correlations between the genus-level and bile acid modules we generated using their output `collapsed.biom` tables. Since `sparcc` doesn't support the kind of correlation comparisons we'll be doing, we'll have to use `spearman` instead. 
+
+```bash
+scnic between --table1 scnic-genera/modules/collapsed.biom \
+              --table2 scnic-bile-acid/modules/collapsed.biom \ 
+              --output_loc scnic-bile-acid-genera/between/ \
+              --correl_method spearman \
+              --p_adjust fdr_bh \
+              --procs 2 \ 
+              --verbose
+```
+
+> [!NOTE]
+> **Question #7: Is there potential biological significance to the highly correlated genera and bile acids?**
+
+We could continue on to attempt to create modules based on the `between` correlations, but what if we first run the same calculations again but instead of using the collapsed bile acid biom table, we used the raw bile acid concentrations? You may have noticed that not many bile acids were included on the panel and thus, observations may not need to be collapsed to reduce the number of pairwise comparisons. 
+
+```bash
+scnic between --table1 scnic-genera/modules/collapsed.biom \
+              --table2 bile-acid.biom \ 
+              --output_loc scnic-bile-acid-genera/between-full/ \
+              --correl_method spearman \
+              --p_adjust fdr_bh \
+              --procs 2 \ 
+              --verbose
+```
+
+> [!NOTE]
+> **Question #8: When you compare the correlations calculated between the two collapsed biom tables versus the entire raw bile acid table, which results are easier to read through? What are the pros and cons of each method? What are potential pitfalls of doing the analysis like this?**
+
+Let's move on to generating modules based on either of the `between` methods we employed above. We'll need to use `louvain` as the module creation method instead of `naive` since `naive` doesn't work in this context (I need to find a better way to explain this). 
+
+```bash
+scnic modules --input_loc scnic-bile-acid-genera/between-full/between_spearman_correls.txt \
+              --output_loc scnic-bile-acid-genera/modules \
+              --min_r 0.3 \ 
+              --method louvain \ 
+              --verbose
+```
+
+> [!NOTE]
+> **Question #9: Do you think that calculating correlations between genus-level abundances and bile acid concentrations provided additional insight into the data?**
 
 ## Next steps 
+coming soon!
