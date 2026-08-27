@@ -95,7 +95,7 @@ Let's rerun SCNIC `within` using `sparcc` including the `--min_sample` flag.
 scnic within --input_loc mouse-cecal-genera.biom \
              --output_loc scnic-genera/within-min5/ \
              --correl_method sparcc \
-             --min_sample 5 \ 
+             --min_sample 5 \
              --procs 2 \
              --verbose
 ```
