@@ -57,7 +57,7 @@ Since this tutorial uses compositional microbiome data, we'll run SCNIC `within`
 > If we wanted to use any of the other correlation methods (`spearman`, `pearson`, or `kendall`), _our input table would need to be rarefied or normalized_!
 
 ```bash
-scnic within --input_loc mouse-cecal-genera.biom \
+scnic within --input_loc tutorial/mouse-cecal-genera.biom \
              --output_loc scnic-genera/within/ \
              --correl_method sparcc \
              --procs 2 \
@@ -67,14 +67,19 @@ scnic within --input_loc mouse-cecal-genera.biom \
 > [!NOTE]
 > **Question #1: Does the `within_sparcc_correls.txt` file have a p-value column?**
 >
-> **Answer:** No
+> <details>
+>     <summary><b>Answer:</b></summary>
 >
-> Why do you think that is? 
+> No! Why do you think that is?
+>
+> _**Explanation:** Calculating correlations using `sparcc` only returns the effect size (r-value) rather than correlation significance because the SparCC algorithm can't calculate p-values analytically. If desired, you can include the `--sparcc_p` flag and number of bootstraps (minimum of 1000) to generate bootstrap tables, compute pseudo-correlations, and extract the adjusted p-values. Be warned; the process of calculating p-values in this manner drastically increases compute time! Although, I would also argue that p-values may not be necessary for this context._
+>
+> </details>
 
 For the purposes of this exercise, let's see what happens when we run SCNIC `within` using `spearman` as the correlation method instead. 
 
 ```bash
-scnic within --input_loc mouse-cecal-genera.biom \
+scnic within --input_loc tutorial/mouse-cecal-genera.biom \
              --output_loc scnic-genera/within-spearman/ \
              --correl_method spearman \
              --p_adjust fdr_bh \
@@ -86,13 +91,21 @@ Now when we look at `scnic-genera/within-spearman/within_spearman_correls.txt` w
 
 > [!NOTE]
 > **Question #2: Based on what we found above, do you think p-values are important to module creation?**
+> <details>
+>     <summary><b>Answer:</b></summary>
+>
+> Also, no!
+>
+> _**Explanation:** SCNIC doesn't actually support module creation based off of p-values and solely relies on effect size (r-value)._
+>
+> </details>
 
 We chose to run SCNIC `within` on an input table where the ASVs had been collapsed to the genus-level which decreases sparsity of the data, even if we also lose some precision. However, we didn't check how sparse the data was even after collapsing to the genus-level. To further decrease sparsity of the data, what if we required each genus to be found in at least 5 samples to be included in our correlation analysis? 
 
 Let's rerun SCNIC `within` using `sparcc` including the `--min_sample` flag. 
 
 ```bash
-scnic within --input_loc mouse-cecal-genera.biom \
+scnic within --input_loc tutorial/mouse-cecal-genera.biom \
              --output_loc scnic-genera/within-min5/ \
              --correl_method sparcc \
              --min_sample 5 \
@@ -102,6 +115,14 @@ scnic within --input_loc mouse-cecal-genera.biom \
 
 > [!NOTE]
 > **Question #3: Do you think applying the `--min_sample` filter will affect module creation?**
+> <details>
+>     <summary><b>Answer:</b></summary>
+>
+> Yes, but to what degree will depend on the overall sparsity of your data. 
+>
+> _**Explanation:** As a rule of thumb, if your correlation calculations throw a warning related to sparse features, you should re-run SCNIC `within` with varying `--min_sample` cutoffs and proceed with the one that fits your data the best (or at least alleviates the warnings)._
+>
+> </details>
 
 ## Module assembly 
 Next, let's take our correlation outputs from running SCNIC `within` to generate modules. These modules are created using **only** positive correlation values and require a minimum r-value threshold (`--min_r`).
@@ -122,11 +143,11 @@ scnic modules --input_loc scnic-genera/within/within_sparcc_correls.txt \
               --min_r 0.3 \
               --method naive \
               --prefix genus_module \
-              --table_loc mouse-cecal-genera.biom \
+              --table_loc tutorial/mouse-cecal-genera.biom \
               --verbose
 ```
 
-After this initial run of SCNIC `modules`, do you think you could go back and answer **Question #2** above? It appears that p-values are not vital to module creation but specifying a minimum r-value threshold is....MADI ADD EXPLANATION HERE!!
+After this initial run of SCNIC `modules`, do you think you could go back and answer **Question #2** above? It appears that p-values are not vital to module creation but specifying a minimum r-value threshold is! This was an intentional choice made to ensure that modules are created based off effect size rather than correlation significance. 
 
 > [!NOTE]
 > **Question #4: What happens to the modules when you rerun SCNIC `modules` with a `--min_r` of 0.8? What about 0.1 or 0.5? Are the same genera included?**
@@ -139,7 +160,7 @@ scnic modules --input_loc scnic-genera/within-min5/within_sparcc_correls.txt \
               --min_r 0.3 \
               --method naive \
               --prefix genus_module \
-              --table_loc mouse-cecal-genera.biom \
+              --table_loc tutorial/mouse-cecal-genera.biom \
               --verbose
 ```
 
@@ -152,7 +173,7 @@ What if we wanted to compare the newly formed genus-level modules to another dat
 While `sparcc` was written for compositional microbiome data, we may have some success using it to calculate correlations between bile acids since the data is also fairly sparse. 
 
 ```bash
-scnic within --input_loc bile-acid.biom \
+scnic within --input_loc tutorial/bile-acid.biom \
              --output_loc scnic-bile-acid/within/ \
              --correl_method sparcc \
              --procs 2 \
@@ -167,7 +188,7 @@ scnic modules --input_loc scnic-bile-acid/within/within_sparcc_correls.txt \
               --min_r 0.3 \
               --method naive \
               --prefix bile_acid_module \
-              --table_loc bile-acid.biom \
+              --table_loc tutorial/bile-acid.biom \
               --verbose
 ```
 
@@ -193,7 +214,7 @@ We could continue on to attempt to create modules based on the `between` correla
 
 ```bash
 scnic between --table1 scnic-genera/modules/collapsed.biom \
-              --table2 bile-acid.biom \
+              --table2 tutorial/bile-acid.biom \
               --output_loc scnic-bile-acid-genera/between-full/ \
               --correl_method spearman \
               --p_adjust fdr_bh \
