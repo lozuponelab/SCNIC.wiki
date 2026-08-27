@@ -178,11 +178,11 @@ Now we can finally calculate pairwise correlations between the genus-level and b
 
 ```bash
 scnic between --table1 scnic-genera/modules/collapsed.biom \
-              --table2 scnic-bile-acid/modules/collapsed.biom \ 
+              --table2 scnic-bile-acid/modules/collapsed.biom \
               --output_loc scnic-bile-acid-genera/between/ \
               --correl_method spearman \
               --p_adjust fdr_bh \
-              --procs 2 \ 
+              --procs 2 \
               --verbose
 ```
 
@@ -193,11 +193,11 @@ We could continue on to attempt to create modules based on the `between` correla
 
 ```bash
 scnic between --table1 scnic-genera/modules/collapsed.biom \
-              --table2 bile-acid.biom \ 
+              --table2 bile-acid.biom \
               --output_loc scnic-bile-acid-genera/between-full/ \
               --correl_method spearman \
               --p_adjust fdr_bh \
-              --procs 2 \ 
+              --procs 2 \
               --verbose
 ```
 
@@ -209,8 +209,8 @@ Let's move on to generating modules based on either of the `between` methods we 
 ```bash
 scnic modules --input_loc scnic-bile-acid-genera/between-full/between_spearman_correls.txt \
               --output_loc scnic-bile-acid-genera/modules \
-              --min_r 0.3 \ 
-              --method louvain \ 
+              --min_r 0.3 \
+              --method louvain \
               --verbose
 ```
 
