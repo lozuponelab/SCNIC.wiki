@@ -220,11 +220,11 @@ After this initial run of SCNIC `modules`, do you think you could go back and an
 > <details>
 >     <summary><b>Answer:</b></summary>
 >
-> 0.8 - no modules were created from the data  
-> 0.1 - you get less modules but that include more of the genera per module 
-> 0.5 - you also get less modules here but less of the genera are included overall
+> 0.8: 0 modules with 0 observations  
+> 0.1: 19 modules with 275 observations  
+> 0.5: 10 modules with 140 observations  
 >
-> _**Explanation:** Using a higher r-value threshold (closer to 1) will produce more strongly connected modules but with fewer features while a lower value (closer to 0) will produce more loosely connected modules that contain more of the features._
+> _**Explanation:** As mentioned in the tip above, using a higher r-value threshold (closer to 1) is more likely to identify highly phylogenetically related microbes with overlapping niches while a lower value (closer to 0) bins a broader community of loosely correlated microbes but runs the risk of grouping features that should not have been. When we sent the r-value to 0.1 for this dataset, we lost about 10 modules and 100 features compared to when we used an r-value of 0.3 (27 modules with 395 observations). Finding the best r-value for module creation differs per dataset and users should always test multiple, comparing ANCOMBC results with and without running SCNIC on the feature table._
 >
 > </details>
 
@@ -245,9 +245,9 @@ scnic modules --input_loc scnic-genera/within-min5/within_sparcc_correls.txt \
 > <details>
 >     <summary><b>Answer:</b></summary>
 >
-> text here
+> Even with using the same r-value threshold of 0.3, the modules are not similar when using `louvain`/`k_cliques` versus `naive`.
 >
-> _**Explanation:** text._
+> _**Explanation:** Louvain identified 15 modules with 215 observations, with each individual module containing more genera than any of the modules identified using `naive` (SMD). Louvain performed similarly to running `naive` at an r-value threshold of 0.1 and thus may have the same issues with losing individually significant features and binning features that should not be. K-Cliques identified 6 modules with 84 observations with a k-value of 3 which is far less than `naive` or `louvain`._
 >
 > </details>
 
@@ -264,11 +264,43 @@ scnic within --input_loc tutorial/bile-acid.biom \
              --verbose
 ``` 
 
-And then we'll create modules based on the correlations output above.
+We got the same warning from SparCC as we did above with the genus-level observations. Do you think we should apply a `--min_sample` filter or attempt a different correlation metric like `spearman`? 
+
+Let's try `sparcc` with the `--min_sample` filter first. 
+```bash
+scnic within --input_loc tutorial/bile-acid.biom \
+             --output_loc scnic-bile-acid/within-min5/ \
+             --correl_method sparcc \
+             --min_sample 5 \
+             --procs 2 \
+             --verbose
+```
+
+Then let's try `spearman` correlations with and without the same `--min_sample` filter.
+```bash
+## without filter
+scnic within --input_loc tutorial/bile-acid.biom \
+             --output_loc scnic-bile-acid/within-spearman/ \
+             --correl_method spearman \
+             --procs 2 \
+             --verbose
+
+## with filter
+scnic within --input_loc tutorial/bile-acid.biom \
+             --output_loc scnic-bile-acid/within-spearman-min5/ \
+             --correl_method spearman \
+             --min_sample 5 \
+             --procs 2 \
+             --verbose
+```
+
+Calculating correlations using `spearman` also threw a warning, but when we recalculate correlations for both `sparcc` and `spearman` using the `--min_sample` filter, the warnings disappear and we get correlation networks of the exact same size (9 nodes and 36 edges). 
+
+Since both correlation methods are performing similarly, we can feel comfortable creating modules using our `--min_sample` filtered `sparcc` correlations. 
 
 ```bash
-scnic modules --input_loc scnic-bile-acid/within/within_sparcc_correls.txt \
-              --output_loc scnic-bile-acid/modules/ \
+scnic modules --input_loc scnic-bile-acid/within-min5/within_sparcc_correls.txt \
+              --output_loc scnic-bile-acid/modules-sparcc/ \
               --min_r 0.3 \
               --method naive \
               --prefix bile_acid_module \
@@ -281,17 +313,17 @@ scnic modules --input_loc scnic-bile-acid/within/within_sparcc_correls.txt \
 > <details>
 >     <summary><b>Answer:</b></summary>
 >
-> text here
+> Yes, the bile acids are related to each other!
 >
-> _**Explanation:** text._
+> _**Explanation:** In particular, module 0 contains all bile acids conjugated with taurine (one of which is the conjugated form of the precursor for lithocholic acid, taurochenodeoxycholic acid). Module 1 contains two prominent secondary bile acids (deoxycholic acid and lithocholic acid) and the precursor for deoxycholic acid, cholic acid (a primary bile acid). Module 2 contains two bile acids that are specific to mice (alpha muricholic acid and beta muricholic acid)._
 >
 > </details>
 
 Now we can finally calculate pairwise correlations between the genus-level and bile acid modules we generated using their output `collapsed.biom` tables. Since `sparcc` doesn't support the kind of correlation comparisons we'll be doing, we'll have to use `spearman` instead. 
 
 ```bash
-scnic between --table1 scnic-genera/modules/collapsed.biom \
-              --table2 scnic-bile-acid/modules/collapsed.biom \
+scnic between --table1 scnic-genera/modules-min5/collapsed.biom \
+              --table2 scnic-bile-acid/modules-sparcc/collapsed.biom \
               --output_loc scnic-bile-acid-genera/between/ \
               --correl_method spearman \
               --p_adjust fdr_bh \
@@ -304,16 +336,16 @@ scnic between --table1 scnic-genera/modules/collapsed.biom \
 > <details>
 >     <summary><b>Answer:</b></summary>
 >
-> text here
+> Potentially! Although, this would be a starting place for further hypothesis generation and testing.  
 >
-> _**Explanation:** text._
+> _**Explanation:** Upon consulting the output `between_spearman_correls.txt` file, we can see one example where genus module 6 (contains genera within the Lachnospiraceae and Ruminococcaceae families) was negatively correlated with bile acid module 0 (contains all conjugated bile acids) but positively correlated with bile acid modules 1-2 (contains mostly secondary bile acids and C. difficile inhibitors)._
 >
 > </details>
 
 We could continue on to attempt to create modules based on the `between` correlations, but what if we first run the same calculations again but instead of using the collapsed bile acid biom table, we used the raw bile acid concentrations? You may have noticed that not many bile acids were included on the panel and thus, observations may not need to be collapsed to reduce the number of pairwise comparisons. 
 
 ```bash
-scnic between --table1 scnic-genera/modules/collapsed.biom \
+scnic between --table1 scnic-genera/modules-min5/collapsed.biom \
               --table2 tutorial/bile-acid.biom \
               --output_loc scnic-bile-acid-genera/between-full/ \
               --correl_method spearman \
@@ -327,9 +359,9 @@ scnic between --table1 scnic-genera/modules/collapsed.biom \
 > <details>
 >     <summary><b>Answer:</b></summary>
 >
-> text here
+> This question is mainly rhetorical and meant to entice the user to think deeply about what analysis is best for the dataset. I've included some of my thoughts in the explanation below.
 >
-> _**Explanation:** text._
+> _**Explanation:** In a way, it was nice to compare the genus and bile acid modules to one another but since the bile acid input table has very few features (only 16), generating bile acid modules for comparison with the genus modules may have been unnecessary. Visually, its much easier to look through which individual bile acids correlated with genus modules. Its hard to draw any concrete conclusions from these results since several genera within a module have the potential to influence bile acid pools in different ways. The results may have been more meaningful if I went back and re-generated the genus modules with a higher r-value threshold (0.5-0.7) to capture genera that are more phylogenetically similar. I would also like to bring up the fact that this method of comparison was mainly for tutorial purposes and isn't the most efficient way to determine associations between bile acid concentrations and microbiome genera._
 >
 > </details>
 
@@ -348,11 +380,11 @@ scnic modules --input_loc scnic-bile-acid-genera/between-full/between_spearman_c
 > <details>
 >     <summary><b>Answer:</b></summary>
 >
-> text here
+> For this particular dataset, no.
 >
-> _**Explanation:** text._
+> _**Explanation:** Since we're mostly interested in whether bile acids correlate with the microbes that can alter them in some way, creating modules that bin the genus and bile acid modules together reduces granularity and seems unnecessary given the few bile acids we started with in the first place (16). There may be applications for this method when comparing other data types with several more features like untargeted metabolomics or shotgun metagenomics gene counts._
 >
 > </details>
 
 ## Next steps 
-coming soon!
+SCNIC is another method of feature reduction that increases statistical power, increases the accuracy of FDR (false discovery rate) measurements, and decreases feature dependence. The `collapsed.biom` table output from SCNIC `modules` is intended to be used in downstream statistical analysis like ANCOMBC for differential abundance calculations or random forest models. 
