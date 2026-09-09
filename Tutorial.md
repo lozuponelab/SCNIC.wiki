@@ -254,38 +254,19 @@ scnic modules --input_loc scnic-genera/within-min5/within_sparcc_correls.txt \
 ## `between` correlation calculations
 What if we wanted to compare the newly formed genus-level modules to another dataset taken from the same samples? Thankfully, the project that produced the OTU table we're using above also quantified cecal bile acids on the same samples. Before we can compare the genus-level modules to bile acid concentration, we'll need to use SCNIC to calculate correlations `within` and generate `modules` of bile acids. 
 
-While `sparcc` was written for compositional microbiome data, we may have some success using it to calculate correlations between bile acids since the data is also fairly sparse. 
+Since bile acid data is not compositional, we'll have to use `spearman` to calculate correlations. 
 
 ```bash
-scnic within --input_loc tutorial/bile-acid.biom \
-             --output_loc scnic-bile-acid/within/ \
-             --correl_method sparcc \
-             --procs 2 \
-             --verbose
-``` 
-
-We got the same warning from SparCC as we did above with the genus-level observations. Do you think we should apply a `--min_sample` filter or attempt a different correlation metric like `spearman`? 
-
-Let's try `sparcc` with the `--min_sample` filter first. 
-```bash
-scnic within --input_loc tutorial/bile-acid.biom \
-             --output_loc scnic-bile-acid/within-min5/ \
-             --correl_method sparcc \
-             --min_sample 5 \
-             --procs 2 \
-             --verbose
-```
-
-Then let's try `spearman` correlations with and without the same `--min_sample` filter.
-```bash
-## without filter
 scnic within --input_loc tutorial/bile-acid.biom \
              --output_loc scnic-bile-acid/within-spearman/ \
              --correl_method spearman \
              --procs 2 \
              --verbose
+``` 
 
-## with filter
+We got the same warning from `spearman` as we did above with the genus-level observations. Do you think we should apply a `--min_sample` filter? 
+
+```bash
 scnic within --input_loc tutorial/bile-acid.biom \
              --output_loc scnic-bile-acid/within-spearman-min5/ \
              --correl_method spearman \
@@ -294,13 +275,15 @@ scnic within --input_loc tutorial/bile-acid.biom \
              --verbose
 ```
 
-Calculating correlations using `spearman` also threw a warning, but when we recalculate correlations for both `sparcc` and `spearman` using the `--min_sample` filter, the warnings disappear and we get correlation networks of the exact same size (9 nodes and 36 edges). 
+When we recalculate correlations with `spearman` using the `--min_sample` filter, the warnings disappear and we get correlation networks with 9 nodes and 36 edges. 
 
-Since both correlation methods are performing similarly, we can feel comfortable creating modules using our `--min_sample` filtered `sparcc` correlations. 
+**MADI ADD SOMETHING ABOUT HOW THE BILE ACIDS ARE HIGHLY CORRELATED WITH EACH OTHER AND HOW THAT MAY CHANGE OUR MIN_R THRESHOLD!!**
+
+Since we've alleviated the warnings, we can feel comfortable creating modules using our `--min_sample` filtered `spearman` correlations. 
 
 ```bash
-scnic modules --input_loc scnic-bile-acid/within-min5/within_sparcc_correls.txt \
-              --output_loc scnic-bile-acid/modules-sparcc/ \
+scnic modules --input_loc scnic-bile-acid/within-spearman-min5/within_spearman_correls.txt \
+              --output_loc scnic-bile-acid/modules-spearman/ \
               --min_r 0.3 \
               --method naive \
               --prefix bile_acid_module \
@@ -323,7 +306,7 @@ Now we can finally calculate pairwise correlations between the genus-level and b
 
 ```bash
 scnic between --table1 scnic-genera/modules-min5/collapsed.biom \
-              --table2 scnic-bile-acid/modules-sparcc/collapsed.biom \
+              --table2 scnic-bile-acid/modules-spearman/collapsed.biom \
               --output_loc scnic-bile-acid-genera/between/ \
               --correl_method spearman \
               --p_adjust fdr_bh \
