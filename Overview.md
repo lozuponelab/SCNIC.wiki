@@ -15,8 +15,8 @@ Correlations can be calculated: **1)** `within` all features in a singular input
 The `within` method takes as input [`biom`](http://biom-format.org/) formatted files and forms co-occurrence networks using a user specified correlation metric.
 
 ```bash
-usage: scnic within [-h] -i INPUT_LOC [-o OUTPUT_LOC] [-m {sparcc,spearman,pearson,kendall}] [-a {fdr_bh,fdr_by,fdr_tsbh,fdr_tsbky,bonferroni,holm}] [-s MIN_SAMPLE] [--procs PROCS]
-                    [--sparcc_filter] [--sparcc_p SPARCC_P] [-v]
+usage: scnic within [-h] -i INPUT_LOC [-o OUTPUT_LOC] [-m {sparcc,spearman,pearson,kendall}] [-a {fdr_bh,fdr_by,fdr_tsbh,fdr_tsbky,bonferroni,holm}] [-z MAX_PERCENT_ZERO]
+                    [--procs PROCS] [--sparcc_filter] [--sparcc_p SPARCC_P] [-v]
 
 options:
   -h, --help            show this help message and exit
@@ -28,11 +28,11 @@ options:
                         correlation method (default: sparcc)
   -a {fdr_bh,fdr_by,fdr_tsbh,fdr_tsbky,bonferroni,holm}, --p_adjust {fdr_bh,fdr_by,fdr_tsbh,fdr_tsbky,bonferroni,holm}
                         p-value adjustment, default is Benjamini-Hochberg FDR (default: fdr_bh)
-  -s MIN_SAMPLE, --min_sample MIN_SAMPLE
-                        minimum number of samples present in (default: None)
+  -z MAX_PERCENT_ZERO, --max_percent_zero MAX_PERCENT_ZERO
+                        maximum percent of zeros allowed per observation (greater than 50 is NOT recommended) (default: 50)
   --procs PROCS         number of processors to use (default: 1)
   --sparcc_filter       filter as described in SparCC paper (default: False)
-  --sparcc_p SPARCC_P   calculate p-value for sparCC R value, give number of bootstraps (default: None)
+  --sparcc_p SPARCC_P   calculate p-value for SparCC R value, give number of bootstraps (default: None)
   -v, --verbose         give verbose messages to STDOUT (default: False)
 ```
 
@@ -44,7 +44,7 @@ options:
 | Desired output file location<br/>(`-o`/`--output_loc`) | file path | N       | If not provided, will be placed in the current working directory under `scnic_within_out` |
 | Correlation method<br/>(`-m`/`--correl_method`) | parameter | N        | Default method is `sparcc` but `pearson`, `spearman`, and `kendall` are also supported |
 | P-value adjustment method<br/>(`-a`/`--p_adjust`) | parameter | N        | Default method is `fdr_bh` but `fdr_by`, `fdr_tsbh`, `fdr_tsbky`, `bonferroni`, and `holm` are also supported |
-| Minimum number of samples a feature is present in <br/>(`-s`/`--min_sample`) | parameter | N        | This can help filter out sparse features prior to correlation calculations |
+| Maximum percentage of zeros allowed in a feature<br/>(`-z`/`--max_percent_zero`) | parameter | N        | Default is 50%. This can help filter out sparse features prior to correlation calculations |
 | Number of processors<br/>(`--procs`) | parameter | N        | Default is 1 but can be increased if desired |
 | SparCC filter<br/>(`--sparcc_filter`) | parameter | N        | If included, will filter features as described in the SparCC paper |
 | Calculate p-value for SparCC correlations<br/>(`--sparcc_p`) | parameter | N        | If included, will calculate p-value for SparCC r-value, given number of bootstraps |
@@ -64,6 +64,7 @@ options:
 scnic within --input_loc /location/of/your/feature_table.biom \
              --output_loc /location/of/within_output_dir/ \
              --correl_method sparcc \
+             --max_percent_zero 50 \
              --p_adjust fdr_bh \
              --procs 4 \
              --verbose
@@ -79,8 +80,8 @@ p-values of all correlations.
 > Unlike the `within` method [above](#option-1-within), the `between` method _**only supports**_ `spearman` and `pearson` correlation calculations.<br/><br/> This means that the input feature tables used for `between` _**must be rarefied or normalized**_ prior to calculating correlations!
 
 ```bash
-usage: scnic between [-h] -1 TABLE1 -2 TABLE2 [-o OUTPUT_LOC] [-m {spearman,pearson}] [-a {fdr_bh,fdr_by,fdr_tsbh,fdr_tsbky,bonferroni,holm}] [-s MIN_SAMPLE] [--max_p MAX_P]
-                     [--min_r MIN_R] [--sparcc_filter] [--procs PROCS] [-f] [-v]
+usage: scnic between [-h] -1 TABLE1 -2 TABLE2 [-o OUTPUT_LOC] [-m {spearman,pearson}] [-a {fdr_bh,fdr_by,fdr_tsbh,fdr_tsbky,bonferroni,holm}] [-z MAX_PERCENT_ZERO]
+                     [--max_p MAX_P] [--min_r MIN_R] [--sparcc_filter] [--procs PROCS] [-f] [-v]
 
 options:
   -h, --help            show this help message and exit
@@ -94,8 +95,8 @@ options:
                         correlation method (default: spearman)
   -a {fdr_bh,fdr_by,fdr_tsbh,fdr_tsbky,bonferroni,holm}, --p_adjust {fdr_bh,fdr_by,fdr_tsbh,fdr_tsbky,bonferroni,holm}
                         p-value adjustment, default is Benjamini-Hochberg FDR (default: fdr_bh)
-  -s MIN_SAMPLE, --min_sample MIN_SAMPLE
-                        minimum number of samples present in (default: None)
+  -z MAX_PERCENT_ZERO, --max_percent_zero MAX_PERCENT_ZERO
+                        maximum percent of zeros allowed per observation (greater than 50 is NOT recommended) (default: None)
   --max_p MAX_P         max p-value to determine edges (default: None)
   --min_r MIN_R         minimum R to determine edges (default: None)
   --sparcc_filter       filter using parameters from SparCC publication (default: False)
@@ -113,7 +114,7 @@ options:
 | Desired output file location<br/>(`-o`/`--output_loc`) | file path | N       | If not provided, will be placed in the current working directory under `scnic_between_out` |
 | Correlation method<br/>(`-m`/`--correl_method`) | parameter | N        | Default method is `spearman` but `pearson` is also supported |
 | P-value adjustment method<br/>(`-a`/`--p_adjust`) | parameter | N        | Default method is `fdr_bh` but `fdr_by`, `fdr_tsbh`, `fdr_tsbky`, `bonferroni`, and `holm` are also supported |
-| Minimum number of samples a feature is present in <br/>(`-s`/`--min_sample`) | parameter | N        | This can help filter out sparse features prior to correlation calculations |
+| Maximum percentage of zeros allowed in a feature<br/>(`-z`/`--max_percent_zero`) | parameter | N        | Default is None. This can help filter out sparse features prior to correlation calculations |
 | Maximum p-value to determine edges<br/>(`--max_p`) | parameter | N        | **WARNING: this parameter will most likely throw an error if used!!**<br/> Any correlation network edges larger than this threshold will be excluded |
 | Minimum r-value to determine edges<br/>(`--min_r`) | parameter | N       | Any correlation network edges smaller than this threshold will be excluded |
 | SparCC filter<br/>(`--sparcc_filter`) | parameter | N        | If included, will filter features as described in the SparCC paper |
