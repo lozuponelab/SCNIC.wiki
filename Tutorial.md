@@ -124,6 +124,7 @@ Since this tutorial uses compositional microbiome data, we'll run SCNIC `within`
 scnic within --input_loc tutorial/mouse-cecal-genera.biom \
              --output_loc scnic-genera/within/ \
              --correl_method sparcc \
+             --max_percent_zero None \
              --procs 2 \
              --verbose
 ```
@@ -146,6 +147,7 @@ For the purposes of this exercise, let's see what happens when we run SCNIC `wit
 scnic within --input_loc tutorial/mouse-cecal-genera.biom \
              --output_loc scnic-genera/within-spearman/ \
              --correl_method spearman \
+             --max_percent_zero None \
              --p_adjust fdr_bh \
              --procs 2 \
              --verbose
@@ -166,27 +168,27 @@ Now when we look at `scnic-genera/within-spearman/within_spearman_correls.txt` w
 
 We chose to run SCNIC `within` on an input table where the ASVs had been collapsed to the genus-level which decreases sparsity of the data, even if we also lose some precision. However, we didn't check how sparse the data was even after collapsing to the genus-level and we got a warning from `sparcc` related to 6 OTUs that only have one unique permutation. To further decrease sparsity of the data, what if we required each genus to be found in at least 5 samples to be included in our correlation analysis? 
 
-Let's rerun SCNIC `within` using `sparcc` including the `--min_sample` flag and see if it throws any warnings this time. 
+Let's rerun SCNIC `within` using `sparcc` and altering the `--max_percent_zero` flag to filter out observations that are 50% or more zero and see if it throws any warnings this time. 
 
 ```bash
 scnic within --input_loc tutorial/mouse-cecal-genera.biom \
-             --output_loc scnic-genera/within-min5/ \
+             --output_loc scnic-genera/within-max50/ \
              --correl_method sparcc \
-             --min_sample 5 \
+             --max_percent_zero 50 \
              --procs 2 \
              --verbose
 ```
 
-Since no warnings were thrown from SparCC when we used our `--min_sample` filter, we should proceed with our analysis using those correlations for module creation. 
+Since no warnings were thrown from SparCC when we used our `--max_percent_zero` filter, we should proceed with our analysis using those correlations for module creation. 
 
 > [!NOTE]
-> **Question #3: Do you think applying the `--min_sample` filter will affect module creation?**
+> **Question #3: Do you think applying the `--max_percent_zero` filter will affect module creation?**
 > <details>
 >     <summary><b>Answer:</b></summary>
 >
 > Yes, but to what degree will depend on the overall sparsity of your data. 
 >
-> _**Explanation:** As a rule of thumb, if your correlation calculations throw a warning related to sparse features, you should re-run SCNIC `within` with varying `--min_sample` cutoffs and proceed with the one that fits your data the best (or at least alleviates the warnings)._
+> _**Explanation:** As a rule of thumb, if your correlation calculations throw a warning related to sparse features, you should re-run SCNIC `within` with varying `--max_percent_zero` cutoffs and proceed with the one that fits your data the best (or at least alleviates the warnings) and **is not greater than 50%**._
 >
 > </details>
 
@@ -228,11 +230,11 @@ After this initial run of SCNIC `modules`, do you think you could go back and an
 >
 > </details>
 
-Now let's run SCNIC `modules` using our filtered correlations (where each genera must be found in at least 5 samples to be included) so we can answer **Question #3**. 
+Now let's run SCNIC `modules` using our filtered correlations (where each genera must be found in at least 50% of the samples to be included) so we can answer **Question #3**. 
 
 ```bash
-scnic modules --input_loc scnic-genera/within-min5/within_sparcc_correls.txt \
-              --output_loc scnic-genera/modules-min5/ \
+scnic modules --input_loc scnic-genera/within-max50/within_sparcc_correls.txt \
+              --output_loc scnic-genera/modules-max50/ \
               --min_r 0.3 \
               --method naive \
               --prefix genus_module \
@@ -260,29 +262,31 @@ Since bile acid data is not compositional, we'll have to use `spearman` to calcu
 scnic within --input_loc tutorial/bile-acid.biom \
              --output_loc scnic-bile-acid/within-spearman/ \
              --correl_method spearman \
+             --max_percent_zero None \
              --procs 2 \
              --verbose
 ``` 
 
-We got the same warning from `spearman` as we did above with the genus-level observations. Do you think we should apply a `--min_sample` filter? 
+We got the same warning from `spearman` as we did above with the genus-level observations. Do you think we should make our `--max_percent_zero` filter more stringent? 
 
 ```bash
 scnic within --input_loc tutorial/bile-acid.biom \
-             --output_loc scnic-bile-acid/within-spearman-min5/ \
+             --output_loc scnic-bile-acid/within-spearman-max50/ \
              --correl_method spearman \
-             --min_sample 5 \
+             --max_percent_zero 50 \
              --procs 2 \
              --verbose
 ```
 
-When we recalculate correlations with `spearman` using the `--min_sample` filter, the warnings disappear and we get correlation networks with 9 nodes and 36 edges. 
+When we recalculate correlations with `spearman` using the `--max_percent_zero` filter set to 50%, the warnings disappear. 
 
 **MADI ADD SOMETHING ABOUT HOW THE BILE ACIDS ARE HIGHLY CORRELATED WITH EACH OTHER AND HOW THAT MAY CHANGE OUR MIN_R THRESHOLD!!**
+**MAYBE ALSO SOMETHING ABOUT HOW YOU MIGHT WANT TO USE KENDALL'S TAU FOR THIS DATA INSTEAD**
 
-Since we've alleviated the warnings, we can feel comfortable creating modules using our `--min_sample` filtered `spearman` correlations. 
+Since we've alleviated the warnings, we can feel comfortable creating modules using our `--max_percent_zero` filtered `spearman` correlations. 
 
 ```bash
-scnic modules --input_loc scnic-bile-acid/within-spearman-min5/within_spearman_correls.txt \
+scnic modules --input_loc scnic-bile-acid/within-spearman-max50/within_spearman_correls.txt \
               --output_loc scnic-bile-acid/modules-spearman/ \
               --min_r 0.3 \
               --method naive \
@@ -305,7 +309,7 @@ scnic modules --input_loc scnic-bile-acid/within-spearman-min5/within_spearman_c
 Now we can finally calculate pairwise correlations between the genus-level and bile acid modules we generated using their output `collapsed.biom` tables. Since `sparcc` doesn't support the kind of correlation comparisons we'll be doing, we'll have to use `spearman` instead. 
 
 ```bash
-scnic between --table1 scnic-genera/modules-min5/collapsed.biom \
+scnic between --table1 scnic-genera/modules-max50/collapsed.biom \
               --table2 scnic-bile-acid/modules-spearman/collapsed.biom \
               --output_loc scnic-bile-acid-genera/between/ \
               --correl_method spearman \
@@ -328,10 +332,11 @@ scnic between --table1 scnic-genera/modules-min5/collapsed.biom \
 We could continue on to attempt to create modules based on the `between` correlations, but what if we first run the same calculations again but instead of using the collapsed bile acid biom table, we used the raw bile acid concentrations? You may have noticed that not many bile acids were included on the panel and thus, observations may not need to be collapsed to reduce the number of pairwise comparisons. 
 
 ```bash
-scnic between --table1 scnic-genera/modules-min5/collapsed.biom \
+scnic between --table1 scnic-genera/modules-max50/collapsed.biom \
               --table2 tutorial/bile-acid.biom \
               --output_loc scnic-bile-acid-genera/between-full/ \
               --correl_method spearman \
+              --max_percent_zero 50 \
               --p_adjust fdr_bh \
               --procs 2 \
               --verbose
