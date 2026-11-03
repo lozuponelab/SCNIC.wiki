@@ -56,6 +56,8 @@ options:
 |----------------------|--------------------|---------------------------------------------------------|
 | Feature correlations | `within_{correlMethod}_correls.txt` | Gives r-values for each feature pair in the input `biom` table. If `pearson`, `spearman`, or `kendall` correlations were calculated, raw and adjusted p-values are also given |
 | Correlation network  | `within_{correlMethod}_correlation_network.gml` | Gives the unfiltered feature correlation network (a filtered correlation network is output with module creation [below](#module-creation)) |
+| Network nodes  | `within_{correlMethod}_nodes.txt` | Gives the correlation network nodes in tab-delimited format.  |
+| Network edges  | `within_{correlMethod}_edges.txt` | Gives the correlation network edges in tab-delimited format.  |
 | Analysis log | `SCNIC_within_{correlMethod}_log.txt` | Gives detailed information on the analysis run (start/end time, duration, input/output file paths, number of samples/observations, correlation method, analysis type, and processors used) |
 
 #### Example usage
@@ -126,6 +128,8 @@ options:
 |----------------------|--------------------|---------------------------------------------------------|
 | Feature correlations | `between_{correlMethod}_correls.txt` | Gives r-values, p-values, and adjusted p-values for each feature pair combination for the two input `biom` tables, (filtered by `--min_r` if provided) |
 | Correlation network  | `between_{correlMethod}_crossnet.gml` | Gives the feature correlation network (filtered by `--min_r` if provided) |
+| Network nodes  | `between_{correlMethod}_nodes.txt` | Gives the correlation network nodes in tab-delimited format.  |
+| Network edges  | `between_{correlMethod}_edges.txt` | Gives the correlation network edges in tab-delimited format.  |
 | Analysis log | `SCNIC_between_{correlMethod}_log.txt` | Gives detailed information on the analysis run (start/end time, duration, input/output file paths, number of samples/observations, correlation method, analysis type, and processors used) |
 
 #### Example usage
@@ -183,9 +187,11 @@ options:
 
 | Output               | File Name               | Additional Information                                  |
 |----------------------|--------------------|---------------------------------------------------------|
-| Modules  | `modules.txt` | Gives the modules found and the features that belong in them |
-| Feature counts collapsed on modules | `collapsed.biom` | Returns the original feature counts table with additional rows summing the counts of all features within a module |
-| Correlation network  | `module_correlation_network.gml` | Gives the module correlation network (filtered by `--min_r` or `--max_p`) |
+| Modules  | `{moduleMethod}_modules.txt` | Gives the modules found and the features that belong in them |
+| Feature counts collapsed on modules | `{moduleMethod}_collapsed.biom` | Returns the original feature counts table with additional rows summing the counts of all features within a module |
+| Correlation network  | `{moduleMethod}_module_correlation_network.gml` | Gives the module correlation network (filtered by `--min_r`) |
+| Network nodes  | `{moduleMethod}_module_nodes.txt` | Gives the correlation network nodes in tab-delimited format.  |
+| Network edges  | `{moduleMethod}_module_edges.txt` | Gives the correlation network edges in tab-delimited format.  |
 | Analysis log | `SCNIC_module_log.txt` | Gives detailed information on the analysis run (start/end time, duration, input/output file paths, number of samples/observations, correlation method, analysis type, and processors used) |
 
 #### Example usage
