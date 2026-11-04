@@ -118,9 +118,8 @@ scnic modules --input_loc scnic-genera/within-prev0.3/within_sparcc_correls.txt 
 
 After this initial run of SCNIC `modules`, do you think you could go back and answer **Question #2** above? It appears that p-values are not vital to module creation but specifying a minimum r-value threshold is! This was an intentional choice made to ensure that modules are created based off effect size rather than correlation significance. 
 
-We can also visualize the correlation network for the modules we assembled above. Genera are colored by module, with gray genera not belonging to any module. The red lines connecting genera indicate the strength of the correlation.
-<img width="1394" height="576" alt="genera_modules_prev0 3" src="https://github.com/user-attachments/assets/36c845bd-dee6-4230-9218-5a34bd8e5e96" />
-
+We can also visualize the correlation network for the modules we assembled above. Genera are colored by module, with gray genera not belonging to any module. The lines connecting genera indicate the strength of the correlation with white being closer to 0.3 and dark purple being closer to 0.7.
+<img width="1394" height="534" alt="genera_modules_prev0 3_v2" src="https://github.com/user-attachments/assets/de38b32c-b503-4ca1-9653-15d5785aedfd" />
 
 > [!NOTE]
 > **Question #4: What happens to the modules when you rerun SCNIC `modules` with a `--min_r` of 0.8? What about 0.1 or 0.5? Are the same genera included?**
