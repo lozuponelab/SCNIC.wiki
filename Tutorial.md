@@ -1,108 +1,8 @@
 # Basic SCNIC Tutorial
 
-The tutorial below is intended to familiarize users with the strengths and weaknesses of running SCNIC on their data. Anyone following it is encouraged to contemplate the questions posed throughout the tutorial. 
-
-## Install `SCNIC`
-
-For those running this tutorial for Madi's lab meeting on September 1, 2026, please follow the installation instructions under **Lozupone Lab Meeting Specific Instructions** below!
-
-<details>
-   <summary><b>Lozupone Lab Meeting Specific Instructions!!</b></summary>
-   <br/>
-
-Since the new updates to SCNIC _**have not**_ been pushed to bioconda, you will be installing the current development version for use during lab meeting. 
-
-#### 1. Clone the `dev_MA_2026` branch of the SCNIC [GitHub repo](https://github.com/lozuponelab/SCNIC/tree/dev_MA_2026)
-```bash
-git clone -b dev_MA_2026 --single-branch https://github.com/lozuponelab/SCNIC.git
-```
-
-#### 2. Install the SCNIC development conda environment 
-Next, you'll need to install all of SCNIC's dependencies via the included `dev_env.yml` file. If you haven't already, move into the SCNIC directory you just cloned:
-```bash
-cd SCNIC/
-```
-Then, you can create the SCNIC development conda environment using the `dev_env.yml` file. 
-
-**Apple Silicon (M-chip) Users:**
-
-If your computer is an M-chip Mac, you'll need to set the environment subdirectory to `osx-64` since some of SCNIC's dependencies do not support the computer architecture. 
-```bash
-CONDA_SUBDIR=osx-64 conda env create -f dev_env.yml
-```
-
-**Linux/WSL Users:**
-
-If you plan to run this tutorial on Linux, WSL, or an intel-based Mac, you don't have to worry about setting and environment subdirectory and can install it per usual. 
-```bash
-conda env create -f dev_env.yml
-```
-
-#### 3. Use `pip` to install SCNIC-dev and verify installation
-Now that all of SCNIC's dependencies are installed into a new conda environment named `dev-scnic`, you use pip to install the development version of SCNIC. 
-
-Activate the conda environment you just created:
-```bash
-conda activate dev-scnic
-```
-
-Make sure that you're still in the SCNIC directory you cloned and then run the following command:
-```bash
-pip install -e .
-```
-
-Verify the installation:
-```bash
-scnic --help
-```
-
-Congratulations, you've officially installed the development version of SCNIC and are ready to proceed with the tutorial!
-
-</details>
-
-> [!CAUTION]
-> If you are running this tutorial for Madi's lab meeting on September 1, 2026, _**please following the installation instructions above and disregard those below this message**_. 
-
-If you have not installed SCNIC, do so now via `conda`, `mamba`, or `pixi`. Make sure that you are installing **version 1.0.0** as older versions of SCNIC on bioconda _**will not**_ be compatible with this tutorial!
-
-Follow the appropriate installation instructions below based on your computer's operating system:
-
-<details>
-   <summary><b>Linux, WSL, and intel Macs</b></summary>
-   <br/>
-
-```bash
-## create a separate environment with only scnic and its dependencies installed 
-conda create -n scnic-v1.0.0 -c bioconda -c conda-forge scnic==1.0.0
-
-## verify installation was successful 
-conda activate scnic-v1.0.0 
-scnic --help
-```
-
-</details>
-
-<details>
-   <summary><b>Apple Silicon Macs</b></summary>
-   <br/>
-
-Since some of SCNIC's dependencies do not support the apple silicon architecture, SCNIC will need to be installed with the Rosetta emulator. 
-```bash
-## create a separate environment with only scnic and its dependencies installed 
-CONDA_SUBDIR=osx-64 conda create -n scnic-v1.0.0 -c bioconda -c conda-forge scnic==1.0.0
-
-## verify installation was successful and make sure that the environment continues to use rosetta 
-conda activate scnic-v1.0.0 && conda config --env --set subdir osx-64 
-scnic --help
-```
-
-</details>
-
+The tutorial below is intended to familiarize users with the strengths and weaknesses of running SCNIC on their data. Anyone following it is encouraged to contemplate the questions posed throughout the tutorial. This tutorial also assumes that SCNIC has already been [installed](https://github.com/lozuponelab/SCNIC/wiki/Installation). 
 
 ## Download needed files 
-
-> [!IMPORTANT]
-> **ATTENTION:** Those running this tutorial for Madi's lab meeting _**DO NOT**_ need to download the files below, they are _**already included**_ in the SCNIC directory that you cloned under `SCNIC/tutorial/mouse-cecal-genera.biom` and `SCNIC/tutorial/bile-acid.biom`!!
 
 The data used for this tutorial was taken from another Lozupone lab project that investigated the impacts of dietary fiber and fat on _C. difficile_ infection and the gut microbiome after antibiotic challenge in a murine model. For additional information, see the [associated publication](https://pubmed.ncbi.nlm.nih.gov/41907412/) and [GitHub repository](https://github.com/madiapgar/diet_mouse_cdiff).
 
@@ -124,7 +24,6 @@ Since this tutorial uses compositional microbiome data, we'll run SCNIC `within`
 scnic within --input_loc tutorial/mouse-cecal-genera.biom \
              --output_loc scnic-genera/within/ \
              --correl_method sparcc \
-             --max_percent_zero None \
              --procs 2 \
              --verbose
 ```
@@ -147,7 +46,6 @@ For the purposes of this exercise, let's see what happens when we run SCNIC `wit
 scnic within --input_loc tutorial/mouse-cecal-genera.biom \
              --output_loc scnic-genera/within-spearman/ \
              --correl_method spearman \
-             --max_percent_zero None \
              --p_adjust fdr_bh \
              --procs 2 \
              --verbose
@@ -166,29 +64,32 @@ Now when we look at `scnic-genera/within-spearman/within_spearman_correls.txt` w
 >
 > </details>
 
-We chose to run SCNIC `within` on an input table where the ASVs had been collapsed to the genus-level which decreases sparsity of the data, even if we also lose some precision. However, we didn't check how sparse the data was even after collapsing to the genus-level and we got a warning from `sparcc` related to 6 OTUs that only have one unique permutation. To further decrease sparsity of the data, what if we required each genus to be found in at least 5 samples to be included in our correlation analysis? 
+We chose to run SCNIC `within` on an input table where the ASVs had been collapsed to the genus-level which decreases sparsity of the data, even if we also lose some precision. However, we didn't check how sparse the data was even after collapsing to the genus-level and we got a warning from `sparcc` related to 6 OTUs that only have one unique permutation. To further decrease sparsity of the data, what if we required each genus to be found in at least 30% (0.3) of samples to be included in our correlation analysis? 
 
-Let's rerun SCNIC `within` using `sparcc` and altering the `--max_percent_zero` flag to filter out observations that are 50% or more zero and see if it throws any warnings this time. 
+Let's rerun SCNIC `within` using `sparcc` and altering the `--prevalence` flag to filter out observations that are present in less than 30% of samples and see if it throws any warnings this time. 
+
+> [!IMPORTANT]
+> Prevalence filtering of 30% (or 0.3) was chosen because it works well with this dataset and example. It is **NOT** the reccommended value for all prevalence filtering in SCNIC! Please choose an appropriate value for your particular dataset!
 
 ```bash
 scnic within --input_loc tutorial/mouse-cecal-genera.biom \
-             --output_loc scnic-genera/within-max50/ \
+             --output_loc scnic-genera/within-prev0.3/ \
              --correl_method sparcc \
-             --max_percent_zero 50 \
+             --prevalence 0.3 \
              --procs 2 \
              --verbose
 ```
 
-Since no warnings were thrown from SparCC when we used our `--max_percent_zero` filter, we should proceed with our analysis using those correlations for module creation. 
+Since no warnings were thrown from SparCC when we used our `--prevalence` filter, we should proceed with our analysis using those correlations for module creation. 
 
 > [!NOTE]
-> **Question #3: Do you think applying the `--max_percent_zero` filter will affect module creation?**
+> **Question #3: Do you think applying the `--prevalence` filter will affect module creation?**
 > <details>
 >     <summary><b>Answer:</b></summary>
 >
 > Yes, but to what degree will depend on the overall sparsity of your data. 
 >
-> _**Explanation:** As a rule of thumb, if your correlation calculations throw a warning related to sparse features, you should re-run SCNIC `within` with varying `--max_percent_zero` cutoffs and proceed with the one that fits your data the best (or at least alleviates the warnings) and **is not greater than 50%**._
+> _**Explanation:** As a rule of thumb, if your correlation calculations throw a warning related to sparse features, you should re-run SCNIC `within` with varying `--prevalence` cutoffs and proceed with the one that fits your data the best (or at least alleviates the warnings)._
 >
 > </details>
 
@@ -201,13 +102,13 @@ Next, let's take our correlation outputs from running SCNIC `within` to generate
 In total, SCNIC `modules` does three separate things:
 1. Defines modules using the correlation information and produces a `modules.txt` file describing the results (i.e. which genus is in which module?)
 2. Generates a collapsed feature table where the counts of all features that were in the same module are summed and appended to the end
-3. Produces a `.gml` file displaying the network that can be opened in network visualization software such as cytoscape
+3. Produces `.gml` file displaying the network along with network edge and node tables (`.txt`) that can be opened in network visualization software such as [cytoscape](https://web.cytoscape.org/)
 
-Let's see what genera are in the modules when we use our `scnic-genera/within/within_sparcc_correls.txt` where we didn't apply any filters. We're also going to use the `naive` method for module creation which applies the shared minimum distance (SMD) algorithm with a base r-value threshold of 0.3. 
+Let's see what genera are in the modules when we use our `scnic-genera/within-prev0.3/within_sparcc_correls.txt` where we applied 30% prevalence filtering to decrease sparsity. We're also going to use the `naive` method for module creation which applies the shared minimum distance (SMD) algorithm with a base r-value threshold of 0.3. 
 
 ```bash
-scnic modules --input_loc scnic-genera/within/within_sparcc_correls.txt \
-              --output_loc scnic-genera/modules/ \
+scnic modules --input_loc scnic-genera/within-prev0.3/within_sparcc_correls.txt \
+              --output_loc scnic-genera/modules-naive/ \
               --min_r 0.3 \
               --method naive \
               --prefix genus_module \
@@ -216,6 +117,10 @@ scnic modules --input_loc scnic-genera/within/within_sparcc_correls.txt \
 ```
 
 After this initial run of SCNIC `modules`, do you think you could go back and answer **Question #2** above? It appears that p-values are not vital to module creation but specifying a minimum r-value threshold is! This was an intentional choice made to ensure that modules are created based off effect size rather than correlation significance. 
+
+We can also visualize the correlation network for the modules we assembled above. Genera are colored by module, with gray genera not belonging to any module. The red lines connecting genera indicate the strength of the correlation.
+<img width="1394" height="576" alt="genera_modules_prev0 3" src="https://github.com/user-attachments/assets/36c845bd-dee6-4230-9218-5a34bd8e5e96" />
+
 
 > [!NOTE]
 > **Question #4: What happens to the modules when you rerun SCNIC `modules` with a `--min_r` of 0.8? What about 0.1 or 0.5? Are the same genera included?**
@@ -230,149 +135,15 @@ After this initial run of SCNIC `modules`, do you think you could go back and an
 >
 > </details>
 
-Now let's run SCNIC `modules` using our filtered correlations (where each genera must be found in at least 50% of the samples to be included) so we can answer **Question #3**. 
-
-```bash
-scnic modules --input_loc scnic-genera/within-max50/within_sparcc_correls.txt \
-              --output_loc scnic-genera/modules-max50/ \
-              --min_r 0.3 \
-              --method naive \
-              --prefix genus_module \
-              --table_loc tutorial/mouse-cecal-genera.biom \
-              --verbose
-```
+SCNIC also supports module formation using Louvain. 
 
 > [!NOTE]
-> **Question #5: Are the modules similar if you run SCNIC `modules` using the `louvain` or `k_cliques` methods instead of `naive`?**
+> **Question #5: Are the modules similar if you run SCNIC `modules` using the `louvain` method instead of `naive`?**
 > <details>
 >     <summary><b>Answer:</b></summary>
 >
-> Even with using the same r-value threshold of 0.3, the modules are not similar when using `louvain`/`k_cliques` versus `naive`.
+> Even with using the same r-value threshold of 0.3, the modules are not similar when using `louvain` versus `naive`.
 >
-> _**Explanation:** Louvain identified 15 modules with 215 observations, with each individual module containing more genera than any of the modules identified using `naive` (SMD). Louvain performed similarly to running `naive` at an r-value threshold of 0.1 and thus may have the same issues with losing individually significant features and binning features that should not be. K-Cliques identified 6 modules with 84 observations with a k-value of 3 which is far less than `naive` or `louvain`._
->
-> </details>
-
-## `between` correlation calculations
-What if we wanted to compare the newly formed genus-level modules to another dataset taken from the same samples? Thankfully, the project that produced the OTU table we're using above also quantified cecal bile acids on the same samples. Before we can compare the genus-level modules to bile acid concentration, we'll need to use SCNIC to calculate correlations `within` and generate `modules` of bile acids. 
-
-Since bile acid data is not compositional, we'll have to use `spearman` to calculate correlations. 
-
-```bash
-scnic within --input_loc tutorial/bile-acid.biom \
-             --output_loc scnic-bile-acid/within-spearman/ \
-             --correl_method spearman \
-             --max_percent_zero None \
-             --procs 2 \
-             --verbose
-``` 
-
-We got the same warning from `spearman` as we did above with the genus-level observations. Do you think we should make our `--max_percent_zero` filter more stringent? 
-
-```bash
-scnic within --input_loc tutorial/bile-acid.biom \
-             --output_loc scnic-bile-acid/within-spearman-max50/ \
-             --correl_method spearman \
-             --max_percent_zero 50 \
-             --procs 2 \
-             --verbose
-```
-
-When we recalculate correlations with `spearman` using the `--max_percent_zero` filter set to 50%, the warnings disappear. 
-
-**MADI ADD SOMETHING ABOUT HOW THE BILE ACIDS ARE HIGHLY CORRELATED WITH EACH OTHER AND HOW THAT MAY CHANGE OUR MIN_R THRESHOLD!!**
-**MAYBE ALSO SOMETHING ABOUT HOW YOU MIGHT WANT TO USE KENDALL'S TAU FOR THIS DATA INSTEAD**
-
-Since we've alleviated the warnings, we can feel comfortable creating modules using our `--max_percent_zero` filtered `spearman` correlations. 
-
-```bash
-scnic modules --input_loc scnic-bile-acid/within-spearman-max50/within_spearman_correls.txt \
-              --output_loc scnic-bile-acid/modules-spearman/ \
-              --min_r 0.3 \
-              --method naive \
-              --prefix bile_acid_module \
-              --table_loc tutorial/bile-acid.biom \
-              --verbose
-```
-
-> [!NOTE]
-> **Question #6: What do you notice about the contents of the bile acid modules? Are the bile acids related to each other?**
-> <details>
->     <summary><b>Answer:</b></summary>
->
-> Yes, the bile acids are related to each other!
->
-> _**Explanation:** In particular, module 0 contains all bile acids conjugated with taurine (one of which is the conjugated form of the precursor for lithocholic acid, taurochenodeoxycholic acid). Module 1 contains two prominent secondary bile acids (deoxycholic acid and lithocholic acid) and the precursor for deoxycholic acid, cholic acid (a primary bile acid). Module 2 contains two bile acids that are specific to mice (alpha muricholic acid and beta muricholic acid)._
+> _**Explanation:** Louvain identified 15 modules with 215 observations, with each individual module containing more genera than any of the modules identified using `naive` (SMD). Louvain performed similarly to running `naive` at an r-value threshold of 0.1 and thus may have the same issues with losing individually significant features and binning features that should not be._
 >
 > </details>
-
-Now we can finally calculate pairwise correlations between the genus-level and bile acid modules we generated using their output `collapsed.biom` tables. Since `sparcc` doesn't support the kind of correlation comparisons we'll be doing, we'll have to use `spearman` instead. 
-
-```bash
-scnic between --table1 scnic-genera/modules-max50/collapsed.biom \
-              --table2 scnic-bile-acid/modules-spearman/collapsed.biom \
-              --output_loc scnic-bile-acid-genera/between/ \
-              --correl_method spearman \
-              --p_adjust fdr_bh \
-              --procs 2 \
-              --verbose
-```
-
-> [!NOTE]
-> **Question #7: Is there potential biological significance to the highly correlated genera and bile acids?**
-> <details>
->     <summary><b>Answer:</b></summary>
->
-> Potentially! Although, this would be a starting place for further hypothesis generation and testing.  
->
-> _**Explanation:** Upon consulting the output `between_spearman_correls.txt` file, we can see one example where genus module 6 (contains genera within the Lachnospiraceae and Ruminococcaceae families) was negatively correlated with bile acid module 0 (contains all conjugated bile acids) but positively correlated with bile acid modules 1-2 (contains mostly secondary bile acids and C. difficile inhibitors)._
->
-> </details>
-
-We could continue on to attempt to create modules based on the `between` correlations, but what if we first run the same calculations again but instead of using the collapsed bile acid biom table, we used the raw bile acid concentrations? You may have noticed that not many bile acids were included on the panel and thus, observations may not need to be collapsed to reduce the number of pairwise comparisons. 
-
-```bash
-scnic between --table1 scnic-genera/modules-max50/collapsed.biom \
-              --table2 tutorial/bile-acid.biom \
-              --output_loc scnic-bile-acid-genera/between-full/ \
-              --correl_method spearman \
-              --max_percent_zero 50 \
-              --p_adjust fdr_bh \
-              --procs 2 \
-              --verbose
-```
-
-> [!NOTE]
-> **Question #8: When you compare the correlations calculated between the two collapsed biom tables versus the entire raw bile acid table, which results are easier to read through? What are the pros and cons of each method? What are potential pitfalls of doing the analysis like this?**
-> <details>
->     <summary><b>Answer:</b></summary>
->
-> This question is mainly rhetorical and meant to entice the user to think deeply about what analysis is best for the dataset. I've included some of my thoughts in the explanation below.
->
-> _**Explanation:** In a way, it was nice to compare the genus and bile acid modules to one another but since the bile acid input table has very few features (only 16), generating bile acid modules for comparison with the genus modules may have been unnecessary. Visually, its much easier to look through which individual bile acids correlated with genus modules. Its hard to draw any concrete conclusions from these results since several genera within a module have the potential to influence bile acid pools in different ways. The results may have been more meaningful if I went back and re-generated the genus modules with a higher r-value threshold (0.5-0.7) to capture genera that are more phylogenetically similar. I would also like to bring up the fact that this method of comparison was mainly for tutorial purposes and isn't the most efficient way to determine associations between bile acid concentrations and microbiome genera._
->
-> </details>
-
-Let's move on to generating modules based on either of the `between` methods we employed above. We'll need to use `louvain` as the module creation method instead of `naive` since `naive` doesn't work in this context (I need to find a better way to explain this). 
-
-```bash
-scnic modules --input_loc scnic-bile-acid-genera/between-full/between_spearman_correls.txt \
-              --output_loc scnic-bile-acid-genera/modules \
-              --min_r 0.3 \
-              --method louvain \
-              --verbose
-```
-
-> [!NOTE]
-> **Question #9: Do you think that calculating correlations between genus-level abundances and bile acid concentrations provided additional insight into the data?**
-> <details>
->     <summary><b>Answer:</b></summary>
->
-> For this particular dataset, no.
->
-> _**Explanation:** Since we're mostly interested in whether bile acids correlate with the microbes that can alter them in some way, creating modules that bin the genus and bile acid modules together reduces granularity and seems unnecessary given the few bile acids we started with in the first place (16). There may be applications for this method when comparing other data types with several more features like untargeted metabolomics or shotgun metagenomics gene counts._
->
-> </details>
-
-## Next steps 
-SCNIC is another method of feature reduction that increases statistical power, increases the accuracy of FDR (false discovery rate) measurements, and decreases feature dependence. The `collapsed.biom` table output from SCNIC `modules` is intended to be used in downstream statistical analysis like ANCOMBC for differential abundance calculations or random forest models. 
