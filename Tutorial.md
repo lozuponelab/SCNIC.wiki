@@ -1,6 +1,6 @@
 # Basic SCNIC Tutorial
 
-The tutorial below is intended to familiarize users with the strengths and weaknesses of running SCNIC on their data. Anyone following it is encouraged to contemplate the questions posed throughout the tutorial. This tutorial also assumes that SCNIC has already been [installed](https://github.com/lozuponelab/SCNIC/wiki/Installation). 
+The tutorial below is intended to familiarize users with the strengths and weaknesses of running SCNIC on their data. This tutorial also assumes that SCNIC has already been [installed](https://github.com/lozuponelab/SCNIC/wiki/Installation). 
 
 ## Download needed files 
 
@@ -28,18 +28,6 @@ scnic within --input_loc tutorial/mouse-cecal-genera.biom \
              --verbose
 ```
 
-> [!NOTE]
-> **Question #1: Does the `within_sparcc_correls.txt` file have a p-value column?**
->
-> <details>
->     <summary><b>Answer:</b></summary>
->
-> No! Why do you think that is?
->
-> _**Explanation:** Calculating correlations using `sparcc` only returns the effect size (r-value) rather than correlation significance because the SparCC algorithm can't calculate p-values analytically. If desired, you can include the `--sparcc_p` flag and number of bootstraps (minimum of 1000) to generate bootstrap tables, compute pseudo-correlations, and extract the adjusted p-values. Be warned; the process of calculating p-values in this manner drastically increases compute time! Although, I would also argue that p-values may not be necessary for this context._
->
-> </details>
-
 For the purposes of this exercise, let's see what happens when we run SCNIC `within` using `spearman` as the correlation method instead. 
 
 ```bash
@@ -52,17 +40,6 @@ scnic within --input_loc tutorial/mouse-cecal-genera.biom \
 ```
 
 Now when we look at `scnic-genera/within-spearman/within_spearman_correls.txt` we have two new columns, one with the raw p-values and the other with the Benjamini and Hochberg FDR adjusted p-values. So we now know that the `sparcc` method doesn't return p-values but `spearman` does. 
-
-> [!NOTE]
-> **Question #2: Based on what we found above, do you think p-values are important to module creation?**
-> <details>
->     <summary><b>Answer:</b></summary>
->
-> Also, no!
->
-> _**Explanation:** SCNIC doesn't actually support module creation based off of p-values and solely relies on effect size (r-value)._
->
-> </details>
 
 We chose to run SCNIC `within` on an input table where the ASVs had been collapsed to the genus-level which decreases sparsity of the data, even if we also lose some precision. However, we didn't check how sparse the data was even after collapsing to the genus-level and we got a warning from `sparcc` related to 6 OTUs that only have one unique permutation. To further decrease sparsity of the data, what if we required each genus to be found in at least 30% (0.3) of samples to be included in our correlation analysis? 
 
@@ -81,17 +58,6 @@ scnic within --input_loc tutorial/mouse-cecal-genera.biom \
 ```
 
 Since no warnings were thrown from SparCC when we used our `--prevalence` filter, we should proceed with our analysis using those correlations for module creation. 
-
-> [!NOTE]
-> **Question #3: Do you think applying the `--prevalence` filter will affect module creation?**
-> <details>
->     <summary><b>Answer:</b></summary>
->
-> Yes, but to what degree will depend on the overall sparsity of your data. 
->
-> _**Explanation:** As a rule of thumb, if your correlation calculations throw a warning related to sparse features, you should re-run SCNIC `within` with varying `--prevalence` cutoffs and proceed with the one that fits your data the best (or at least alleviates the warnings)._
->
-> </details>
 
 ## Module assembly 
 Next, let's take our correlation outputs from running SCNIC `within` to generate modules. These modules are created using **only** positive correlation values and require a minimum r-value threshold (`--min_r`).
@@ -116,33 +82,7 @@ scnic modules --input_loc scnic-genera/within-prev0.3/within_sparcc_correls.txt 
               --verbose
 ```
 
-After this initial run of SCNIC `modules`, do you think you could go back and answer **Question #2** above? It appears that p-values are not vital to module creation but specifying a minimum r-value threshold is! This was an intentional choice made to ensure that modules are created based off effect size rather than correlation significance. 
+After this initial run of SCNIC `modules`, does it appear that p-values are vital to module creation? No, but specifying a minimum r-value threshold is! This was an intentional choice made to ensure that modules are created based off effect size rather than correlation significance. 
 
-We can also visualize the correlation network for the modules we assembled above. Genera are colored by module, with gray genera not belonging to any module. The lines connecting genera indicate the strength of the correlation with white being closer to 0.3 and dark purple being closer to 0.7.
+We can also visualize the correlation network for the modules we assembled above by uploading our edge and node tables to [cytoscape](https://web.cytoscape.org/). Genera are colored by module, with gray genera not belonging to any module. The lines connecting genera indicate the strength of the correlation with white being closer to 0.3 and dark purple being closer to 0.7 (remember our minimum r-value threshold was set to 0.3).
 <img width="1394" height="534" alt="genera_modules_prev0 3_v2" src="https://github.com/user-attachments/assets/de38b32c-b503-4ca1-9653-15d5785aedfd" />
-
-> [!NOTE]
-> **Question #4: What happens to the modules when you rerun SCNIC `modules` with a `--min_r` of 0.8? What about 0.1 or 0.5? Are the same genera included?**
-> <details>
->     <summary><b>Answer:</b></summary>
->
-> 0.8: 0 modules with 0 observations  
-> 0.1: 19 modules with 275 observations  
-> 0.5: 10 modules with 140 observations  
->
-> _**Explanation:** As mentioned in the tip above, using a higher r-value threshold (closer to 1) is more likely to identify highly phylogenetically related microbes with overlapping niches while a lower value (closer to 0) bins a broader community of loosely correlated microbes but runs the risk of grouping features that should not have been. When we sent the r-value to 0.1 for this dataset, we lost about 10 modules and 100 features compared to when we used an r-value of 0.3 (27 modules with 395 observations). Finding the best r-value for module creation differs per dataset and users should always test multiple, comparing ANCOMBC results with and without running SCNIC on the feature table._
->
-> </details>
-
-SCNIC also supports module formation using Louvain. 
-
-> [!NOTE]
-> **Question #5: Are the modules similar if you run SCNIC `modules` using the `louvain` method instead of `naive`?**
-> <details>
->     <summary><b>Answer:</b></summary>
->
-> Even with using the same r-value threshold of 0.3, the modules are not similar when using `louvain` versus `naive`.
->
-> _**Explanation:** Louvain identified 15 modules with 215 observations, with each individual module containing more genera than any of the modules identified using `naive` (SMD). Louvain performed similarly to running `naive` at an r-value threshold of 0.1 and thus may have the same issues with losing individually significant features and binning features that should not be._
->
-> </details>
