@@ -58,7 +58,7 @@ conda activate dev-scnic
 
 Make sure that you're still in the SCNIC directory you cloned and then run the following command:
 ```bash
-pip install -e .
+pip install .
 ```
 
 Verify the installation:
