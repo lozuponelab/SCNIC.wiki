@@ -5,7 +5,7 @@
 
 ## Development Version
 
-As of October 14, 2026, the newest updates to SCNIC (and official v1.0.0 release) _**have not**_ been pushed to `bioconda`! If you would like to try out the development version of SCNIC anyways, you can install it using the instructions below. 
+As of November 24, 2026, the newest updates to SCNIC (and official v1.0.0 release) _**have not**_ been pushed to `bioconda`! If you would like to try out the development version of SCNIC anyways, you can install it using the instructions below. 
 
 > [!IMPORTANT]
 > Currently, this is the **only supported installation method** for SCNIC>0.6.6!!
@@ -20,7 +20,7 @@ git clone -b dev_MA_2026 --single-branch https://github.com/lozuponelab/SCNIC.gi
 ```
 
 #### 2. Install the SCNIC development conda environment 
-Next, you'll need to install all of SCNIC's dependencies via the included `dev_env.yml` file. If you haven't already, move into the SCNIC directory you just cloned:
+Next, you'll need to install all of SCNIC's dependencies via the included [dev_env.yml](https://github.com/user-attachments/files/35384388/dev_env.yml) file . If you haven't already, move into the SCNIC directory you just cloned and download the required `dev_env.yml` file:
 ```bash
 cd SCNIC/
 ```
