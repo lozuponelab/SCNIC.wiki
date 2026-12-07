@@ -3,12 +3,46 @@
 
 # Installing `SCNIC`
 
+## Stable Release
+SCNIC can be installed via `conda`, `mamba`, or `pixi`. Make sure that you are installing **version 1.0.0** as older versions of SCNIC on `bioconda` _**will not**_ be compatible with these docs!
+
+Follow the appropriate installation instructions below based on your computer's operating system:
+
+<details>
+   <summary><b>Linux, WSL, and intel Macs</b></summary>
+   <br/>
+
+```bash
+## create a separate environment with only scnic and its dependencies installed 
+conda create -n scnic-v1.0.0 -c bioconda -c conda-forge scnic==1.0.0
+
+## verify installation was successful 
+conda activate scnic-v1.0.0 
+scnic --help
+```
+
+</details>
+
+<details>
+   <summary><b>Apple Silicon Macs</b></summary>
+   <br/>
+
+Since some of SCNIC's dependencies do not support the apple silicon architecture, SCNIC will need to be installed with the Rosetta emulator. 
+```bash
+## create a separate environment with only scnic and its dependencies installed 
+CONDA_SUBDIR=osx-64 conda create -n scnic-v1.0.0 -c bioconda -c conda-forge scnic==1.0.0
+
+## verify installation was successful and make sure that the environment continues to use rosetta 
+conda activate scnic-v1.0.0 && conda config --env --set subdir osx-64 
+scnic --help
+```
+
+</details>
+
 ## Development Version
 
-As of November 24, 2026, the newest updates to SCNIC (and official v1.0.0 release) _**have not**_ been pushed to `bioconda`! If you would like to try out the development version of SCNIC anyways, you can install it using the instructions below. 
+As of December 7, 2026, the newest updates to SCNIC (and official v1.0.0 release) _**have been pushed to `bioconda`**_ and can be installed using the stable release instructions above! If you would like to try out the development version of SCNIC anyways, you can install it using the instructions below. 
 
-> [!IMPORTANT]
-> Currently, this is the **only supported installation method** for SCNIC>0.6.6!!
 
 <details>
    <summary><b>Development Version Installation Instructions</b></summary>
@@ -63,44 +97,6 @@ pip install .
 
 Verify the installation:
 ```bash
-scnic --help
-```
-
-</details>
-
-
-## Stable Release
-
-SCNIC can be installed via `conda`, `mamba`, or `pixi`. Make sure that you are installing **version 1.0.0** as older versions of SCNIC on `bioconda` _**will not**_ be compatible with these docs!
-
-Follow the appropriate installation instructions below based on your computer's operating system:
-
-<details>
-   <summary><b>Linux, WSL, and intel Macs</b></summary>
-   <br/>
-
-```bash
-## create a separate environment with only scnic and its dependencies installed 
-conda create -n scnic-v1.0.0 -c bioconda -c conda-forge scnic==1.0.0
-
-## verify installation was successful 
-conda activate scnic-v1.0.0 
-scnic --help
-```
-
-</details>
-
-<details>
-   <summary><b>Apple Silicon Macs</b></summary>
-   <br/>
-
-Since some of SCNIC's dependencies do not support the apple silicon architecture, SCNIC will need to be installed with the Rosetta emulator. 
-```bash
-## create a separate environment with only scnic and its dependencies installed 
-CONDA_SUBDIR=osx-64 conda create -n scnic-v1.0.0 -c bioconda -c conda-forge scnic==1.0.0
-
-## verify installation was successful and make sure that the environment continues to use rosetta 
-conda activate scnic-v1.0.0 && conda config --env --set subdir osx-64 
 scnic --help
 ```
 
